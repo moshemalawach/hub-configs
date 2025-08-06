@@ -1,29 +1,68 @@
 # Continue Hub Configs
 
-This monorepo contains all Continue Hub configurations for publishing blocks and assistants to [hub.continue.dev](https://hub.continue.dev).
+This monorepo contains all Continue Hub configurations for publishing blocks and assistants to [hub.continue.dev](https://hub.continue.dev), with automated model catalog management and updates.
 
 ## Structure
 
 ```
 hub-configs/
-├── .github/workflows/publish.yml    # Automated publishing workflow
-├── providers/                       # All provider configurations
+├── .github/workflows/
+│   ├── publish.yml              # Automated publishing workflow
+│   └── update-providers.yml     # Nightly model catalog updates
+├── providers/                   # All provider configurations
 │   ├── ollama/
+│   │   ├── gen-blocks.py        # Model definition generator
 │   │   ├── blocks/
-│   │   │   ├── public/             # Public blocks
-│   │   │   └── private/            # Private blocks  
+│   │   │   ├── public/         # Generated model blocks
+│   │   │   └── private/        # Private blocks  
 │   │   └── assistants/
-│   │       ├── public/             # Public assistants
-│   │       └── private/            # Private assistants
+│   │       ├── public/         # Public assistants
+│   │       └── private/        # Private assistants
 │   └── lmstudio/
+│       ├── gen-blocks.py        # Model definition generator
 │       ├── blocks/
 │       └── assistants/
-├── scripts/
-│   └── migrate-provider.sh         # Helper script for migrating providers
+├── scripts/                     # Automation scripts
+│   ├── migrate-provider.sh      # Helper script for migrating providers
+│   ├── update-*-models.sh       # Update models from provider catalogs
+│   ├── check-*-outdated.sh      # Check for outdated models
+│   └── commit-provider-changes.sh # Git workflow automation
+├── Makefile                     # Development workflow commands
 └── README.md
 ```
 
+## Quick Start
+
+### Model Catalog Management
+
+```bash
+# Show all available commands
+make help
+
+# Update all providers from their catalogs
+make update
+
+# Check for outdated models
+make check
+
+# Remove outdated models automatically
+make clean
+
+# Complete workflow: update → clean → regenerate → commit
+make full-update
+```
+
 ## How It Works
+
+### Automated Model Updates
+The system automatically manages model catalogs through:
+
+1. **Nightly Updates**: GitHub Action runs at 2 AM UTC to check for model changes
+2. **Provider Discovery**: Auto-discovers all providers in `providers/` directory  
+3. **Model Synchronization**: Fetches latest models from provider APIs (LMStudio, Ollama, etc.)
+4. **Outdated Cleanup**: Removes models no longer available from providers
+5. **YAML Generation**: Updates block configuration files automatically
+6. **PR Creation**: Creates separate PRs per provider for human review
 
 ### Automatic Publishing
 When you push changes to any provider directory, GitHub Actions automatically:

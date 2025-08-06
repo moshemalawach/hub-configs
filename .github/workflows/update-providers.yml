@@ -1,0 +1,125 @@
+name: Update Provider Models
+
+on:
+  schedule:
+    # Run nightly at 2 AM UTC
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+    # Allow manual triggering
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update-providers:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+      with:
+        token: ${{ secrets.GITHUB_TOKEN }}
+        fetch-depth: 0
+    
+    - name: Setup Node.js for Continue CLI
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+    
+    - name: Install Continue CLI
+      run: |
+        npm install -g @continuedev/cli
+        cn --version
+    
+    - name: Configure git
+      run: |
+        git config --global user.name "github-actions[bot]"
+        git config --global user.email "github-actions[bot]@users.noreply.github.com"
+    
+    - name: Auto-discover and update providers
+      run: |
+        cd hub-configs
+        
+        # Use Makefile for all provider operations
+        echo "🔄 Running full update workflow using Makefile..."
+        make full-update || echo "⚠️  Some provider updates may have failed, continuing..."
+    
+    - name: Commit provider changes and create PRs
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: |
+        cd hub-configs
+        
+        # Run our commit script to process all changes
+        ./scripts/commit-provider-changes.sh
+        
+        # Get current date for branch naming
+        DATE=$(date +%Y-%m-%d)
+        
+        # Auto-discover providers and check for branches
+        PROVIDERS=($(find providers -maxdepth 1 -type d -exec basename {} \; | grep -v "^providers$" | sort))
+        
+        for provider in "${PROVIDERS[@]}"; do
+          branch_name="update-${provider}-${DATE}"
+          
+          # Check if branch exists and has commits ahead of main
+          if git show-ref --verify --quiet refs/heads/$branch_name; then
+            echo "📋 Found branch: $branch_name"
+            
+            # Push the branch
+            git push -u origin "$branch_name" || echo "⚠️  Failed to push $branch_name"
+            
+            # Create PR using GitHub CLI
+            echo "🔀 Creating PR for $provider..."
+            
+            # Generate PR description using cn
+            pr_body=$(cn --silent --print --auto "TASK: Generate a GitHub PR description for provider model updates
+
+CONTEXT:
+- Provider: $provider
+- Branch: $branch_name
+- This PR contains automated model updates from the provider's catalog
+
+INSTRUCTIONS:
+1. Analyze the git commits in the branch to understand what changed
+2. Create a professional PR description with:
+   - Brief summary of changes
+   - List of models added/removed (if applicable)
+   - Note that this is an automated update
+   - Request for human review
+
+EXAMPLE FORMAT:
+## Summary
+Automated update of $provider models from their official catalog.
+
+## Changes
+- Added X new models
+- Removed Y outdated models  
+- Updated model configurations
+
+## Review Notes
+- This is an automated update based on the latest $provider catalog
+- Please review the changes before merging
+- All model definitions follow Continue's configuration standards
+
+OUTPUT: Just the PR description in markdown format.")
+            
+            # Create the PR
+            gh pr create \
+              --title "chore($provider): automated model updates for $(date +%Y-%m-%d)" \
+              --body "$pr_body" \
+              --head "$branch_name" \
+              --base main \
+              --label "automated,provider-update,$provider" || echo "⚠️  Failed to create PR for $provider"
+              
+            echo "✅ Created PR for $provider"
+          else
+            echo "ℹ️  No branch found for $provider - no changes detected"
+          fi
+        done
+    
+    - name: Summary
+      run: |
+        echo "🎉 Provider update workflow completed"
+        echo "📋 Check the repository for new PRs requiring human review"
