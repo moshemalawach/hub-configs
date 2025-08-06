@@ -1,0 +1,12 @@
+---
+name: qwen2.5-coder 14b
+version: 0.0.5
+schema: v1
+models:
+- name: qwen2.5-coder 14b
+  provider: lmstudio
+  model: qwen2.5-coder:14b
+  roles:
+    - chat
+    - edit
+    - apply

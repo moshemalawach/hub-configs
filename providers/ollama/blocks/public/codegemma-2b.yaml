@@ -1,0 +1,13 @@
+---
+name: codegemma 2b
+version: 1.0.6
+schema: v1
+models:
+- name: codegemma 2b
+  provider: ollama
+  model: codegemma:2b
+  roles:
+    - chat
+    - edit
+    - apply
+    - autocomplete

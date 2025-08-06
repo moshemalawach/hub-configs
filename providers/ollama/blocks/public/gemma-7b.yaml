@@ -1,0 +1,13 @@
+---
+name: gemma 7b
+version: 1.0.6
+schema: v1
+models:
+- name: gemma 7b
+  provider: ollama
+  model: gemma:7b
+  roles:
+    - chat
+    - edit
+    - apply
+    - autocomplete

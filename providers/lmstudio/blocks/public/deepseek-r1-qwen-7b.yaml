@@ -1,0 +1,13 @@
+---
+name: deepseek-r1 qwen-7b
+version: 0.0.5
+schema: v1
+models:
+- name: deepseek-r1 qwen-7b
+  provider: lmstudio
+  model: deepseek-r1:qwen-7b
+  roles:
+    - chat
+    - edit
+    - apply
+    - autocomplete

@@ -1,0 +1,110 @@
+# This workflow automatically publishes Continue Hub content when changes are made to provider directories
+# It uses a matrix strategy to run jobs in parallel for each changed provider
+name: Publish to Continue Hub
+
+# Trigger: Run when files are pushed to main branch under providers/ directory
+on:
+  push:
+    branches: [main]
+    paths: ['providers/**']  # Only run if files in providers/ folder change
+
+jobs:
+  # JOB 1: Figure out which provider directories had changes
+  detect-changes:
+    runs-on: ubuntu-latest
+    # This job outputs a list of changed providers for the next job to use
+    outputs:
+      providers: ${{ steps.changes.outputs.providers }}
+    
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Fetch last 2 commits so we can compare what changed
+          fetch-depth: 2
+      
+      - name: Detect changed providers
+        id: changes
+        run: |
+          # Compare current commit with previous commit to see what files changed
+          changed_files=$(git diff --name-only HEAD^ HEAD)
+          
+          # Filter for only files that start with "providers/"
+          # Extract the provider name (2nd part of path: providers/PROVIDER_NAME/...)
+          # Remove duplicates and convert to JSON array format
+          # Example: if providers/ollama/blocks/model.yaml changed, this extracts "ollama"
+          providers=$(echo "$changed_files" | grep '^providers/' | cut -d/ -f2 | sort -u | jq -R . | jq -s . | jq -c .)
+          
+          echo "Changed providers: $providers"
+          # Save the provider list as output for the next job
+          echo "providers=$providers" >> $GITHUB_OUTPUT
+
+  # JOB 2: Publish content for each changed provider (runs in parallel)
+  publish:
+    # This job depends on detect-changes job finishing first
+    needs: detect-changes
+    # Only run if we actually found changed providers
+    if: needs.detect-changes.outputs.providers != '[]' && needs.detect-changes.outputs.providers != 'null'
+    
+    runs-on: ubuntu-latest
+    
+    # MATRIX STRATEGY: This creates separate parallel jobs for each provider
+    # If providers = ["ollama", "lmstudio"], GitHub creates 2 jobs:
+    # - Job A: matrix.provider = "ollama"
+    # - Job B: matrix.provider = "lmstudio" 
+    # Both jobs run the same steps below, but with different provider values
+    strategy:
+      matrix:
+        provider: ${{ fromJson(needs.detect-changes.outputs.providers) }}
+    
+    steps:
+      - uses: actions/checkout@v4
+      
+      # Publish public blocks if they exist
+      # hashFiles() returns empty string if no files match the pattern
+      - name: Publish blocks
+        if: hashFiles('providers/${{ matrix.provider }}/blocks/*.yaml') != ''
+        uses: continuedev/continue-publish-action@v1
+        with:
+          owner-slug: ${{ matrix.provider }}                           # e.g., "ollama"
+          paths: providers/${{ matrix.provider }}/blocks/*.yaml        # e.g., "providers/ollama/blocks/*.yaml"
+          api-key: ${{ secrets.CONTINUE_API_KEY }}                     # API key stored in GitHub secrets
+          visibility: public                                           # Make blocks publicly visible
+      
+      # Publish public assistants if they exist
+      - name: Publish assistants
+        if: hashFiles('providers/${{ matrix.provider }}/assistants/*.yaml') != ''
+        uses: continuedev/continue-publish-action@v1
+        with:
+          owner-slug: ${{ matrix.provider }}                           # e.g., "ollama"
+          paths: providers/${{ matrix.provider }}/assistants/*.yaml    # e.g., "providers/ollama/assistants/*.yaml"
+          api-key: ${{ secrets.CONTINUE_API_KEY }}
+          is-assistant: true                                           # Mark as assistant (not block)
+          visibility: public
+      
+      # Publish private blocks if they exist (for providers that have private content)
+      - name: Publish private blocks
+        if: hashFiles('providers/${{ matrix.provider }}/private/blocks/*.yaml') != ''
+        uses: continuedev/continue-publish-action@v1
+        with:
+          owner-slug: ${{ matrix.provider }}
+          paths: providers/${{ matrix.provider }}/private/blocks/*.yaml
+          api-key: ${{ secrets.CONTINUE_API_KEY }}
+          visibility: private                                          # Make blocks private
+      
+      # Publish private assistants if they exist
+      - name: Publish private assistants
+        if: hashFiles('providers/${{ matrix.provider }}/private/assistants/*.yaml') != ''
+        uses: continuedev/continue-publish-action@v1
+        with:
+          owner-slug: ${{ matrix.provider }}
+          paths: providers/${{ matrix.provider }}/private/assistants/*.yaml
+          api-key: ${{ secrets.CONTINUE_API_KEY }}
+          is-assistant: true
+          visibility: private
+
+# EXAMPLE WORKFLOW EXECUTION:
+# 1. Developer pushes changes to providers/ollama/blocks/llama2.yaml
+# 2. detect-changes job runs and outputs providers: ["ollama"]
+# 3. publish job creates 1 matrix job with matrix.provider = "ollama"
+# 4. That job publishes providers/ollama/blocks/*.yaml to hub.continue.dev/ollama/
+# 5. Result: hub.continue.dev/ollama/llama2 is updated

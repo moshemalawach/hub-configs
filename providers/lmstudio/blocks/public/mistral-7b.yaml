@@ -1,0 +1,12 @@
+---
+name: mistral 7b
+version: 0.0.5
+schema: v1
+models:
+- name: mistral 7b
+  provider: lmstudio
+  model: mistral:7b
+  roles:
+    - chat
+    - edit
+    - apply

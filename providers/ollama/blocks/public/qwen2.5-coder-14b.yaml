@@ -1,0 +1,12 @@
+---
+name: qwen2.5-coder 14b
+version: 1.0.6
+schema: v1
+models:
+- name: qwen2.5-coder 14b
+  provider: ollama
+  model: qwen2.5-coder:14b
+  roles:
+    - chat
+    - edit
+    - apply

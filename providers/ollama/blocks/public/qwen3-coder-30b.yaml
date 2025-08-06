@@ -1,0 +1,14 @@
+---
+name: qwen3-coder 30b
+version: 1.0.6
+schema: v1
+models:
+- name: qwen3-coder 30b
+  provider: ollama
+  model: qwen3-coder:30b
+  roles:
+    - chat
+    - edit
+    - apply
+  capabilities:
+    - tool_use

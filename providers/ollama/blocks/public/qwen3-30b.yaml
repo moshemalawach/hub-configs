@@ -1,0 +1,12 @@
+---
+name: qwen3 30b
+version: 1.0.6
+schema: v1
+models:
+- name: qwen3 30b
+  provider: ollama
+  model: qwen3:30b
+  roles:
+    - chat
+    - edit
+    - apply

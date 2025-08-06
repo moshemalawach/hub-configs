@@ -1,0 +1,10 @@
+---
+name: granite-embedding 278m
+version: 1.0.6
+schema: v1
+models:
+- name: granite-embedding 278m
+  provider: ollama
+  model: granite-embedding:278m
+  roles:
+    - embed

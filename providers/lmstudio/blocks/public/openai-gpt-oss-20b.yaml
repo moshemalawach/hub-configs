@@ -1,0 +1,14 @@
+---
+name: openai gpt-oss-20b
+version: 0.9.0
+schema: v1
+models:
+- name: openai gpt-oss-20b
+  provider: lmstudio
+  model: openai/gpt-oss-20b
+  roles:
+    - chat
+    - edit
+    - apply
+  capabilities:
+    - tool_use

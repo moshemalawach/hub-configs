@@ -1,0 +1,12 @@
+---
+name: deepcode 1.5b
+version: 1.0.6
+schema: v1
+models:
+- name: deepcode 1.5b
+  provider: ollama
+  model: deepcode:1.5b
+  roles:
+    - chat
+    - edit
+    - apply

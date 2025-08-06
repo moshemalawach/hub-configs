@@ -1,0 +1,13 @@
+---
+name: qwen3 0.6b
+version: 1.0.6
+schema: v1
+models:
+- name: qwen3 0.6b
+  provider: ollama
+  model: qwen3:0.6b
+  roles:
+    - chat
+    - edit
+    - apply
+    - autocomplete

@@ -1,0 +1,13 @@
+---
+name: deepseek-r1 distill-qwen-1.5b-gguf
+version: 0.0.5
+schema: v1
+models:
+- name: deepseek-r1 distill-qwen-1.5b-gguf
+  provider: lmstudio
+  model: deepseek-r1:distill-qwen-1.5b-gguf
+  roles:
+    - chat
+    - edit
+    - apply
+    - autocomplete

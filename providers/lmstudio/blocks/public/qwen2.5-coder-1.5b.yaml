@@ -1,0 +1,13 @@
+---
+name: qwen2.5-coder 1.5b
+version: 0.0.5
+schema: v1
+models:
+- name: qwen2.5-coder 1.5b
+  provider: lmstudio
+  model: qwen2.5-coder:1.5b
+  roles:
+    - chat
+    - edit
+    - apply
+    - autocomplete

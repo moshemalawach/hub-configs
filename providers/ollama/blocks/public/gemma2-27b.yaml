@@ -1,0 +1,12 @@
+---
+name: gemma2 27b
+version: 1.0.6
+schema: v1
+models:
+- name: gemma2 27b
+  provider: ollama
+  model: gemma2:27b
+  roles:
+    - chat
+    - edit
+    - apply

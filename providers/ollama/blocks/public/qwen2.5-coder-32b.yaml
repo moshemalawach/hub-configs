@@ -1,0 +1,12 @@
+---
+name: qwen2.5-coder 32b
+version: 1.0.6
+schema: v1
+models:
+- name: qwen2.5-coder 32b
+  provider: ollama
+  model: qwen2.5-coder:32b
+  roles:
+    - chat
+    - edit
+    - apply

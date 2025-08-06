@@ -1,0 +1,13 @@
+---
+name: gemma3 1b
+version: 1.0.6
+schema: v1
+models:
+- name: gemma3 1b
+  provider: ollama
+  model: gemma3:1b
+  roles:
+    - chat
+    - edit
+    - apply
+    - autocomplete
