@@ -1,0 +1,22 @@
+---
+name: Qwen3.6 35B A3B
+version: 0.0.1
+schema: v1
+metadata:
+  description: Fast, low-cost open-weights model on LibertAI private inference (262k context, vision, tool use).
+  tags: chat, edit, apply, vision, tools
+models:
+- name: Qwen3.6 35B A3B
+  provider: openai
+  model: qwen3.6-35b-a3b
+  apiBase: https://api.libertai.io/v1
+  apiKey: ${{ secrets.LIBERTAI_API_KEY }}
+  defaultCompletionOptions:
+    contextLength: 262144
+  roles:
+    - chat
+    - edit
+    - apply
+  capabilities:
+    - tool_use
+    - image_input

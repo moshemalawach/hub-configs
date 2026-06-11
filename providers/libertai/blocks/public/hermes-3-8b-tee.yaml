@@ -1,0 +1,21 @@
+---
+name: Hermes 3 8B TEE
+version: 0.0.1
+schema: v1
+metadata:
+  description: Hermes 3 8B running inside a Trusted Execution Environment on LibertAI (hardware-isolated inference, tool use).
+  tags: chat, edit, apply, tools, tee, confidential
+models:
+- name: Hermes 3 8B TEE
+  provider: openai
+  model: hermes-3-8b-tee
+  apiBase: https://api.libertai.io/v1
+  apiKey: ${{ secrets.LIBERTAI_API_KEY }}
+  defaultCompletionOptions:
+    contextLength: 16000
+  roles:
+    - chat
+    - edit
+    - apply
+  capabilities:
+    - tool_use

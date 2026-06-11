@@ -1,0 +1,21 @@
+---
+name: DeepSeek V4 Flash
+version: 0.0.1
+schema: v1
+metadata:
+  description: DeepSeek V4 Flash on LibertAI private inference (200k context, tool use).
+  tags: chat, edit, apply, tools
+models:
+- name: DeepSeek V4 Flash
+  provider: openai
+  model: deepseek-v4-flash
+  apiBase: https://api.libertai.io/v1
+  apiKey: ${{ secrets.LIBERTAI_API_KEY }}
+  defaultCompletionOptions:
+    contextLength: 200000
+  roles:
+    - chat
+    - edit
+    - apply
+  capabilities:
+    - tool_use

@@ -1,0 +1,22 @@
+---
+name: Qwen3.5 122B A10B
+version: 0.0.1
+schema: v1
+metadata:
+  description: Flagship open-weights coding model on LibertAI private inference (262k context, vision, tool use).
+  tags: chat, edit, apply, vision, tools
+models:
+- name: Qwen3.5 122B A10B
+  provider: openai
+  model: qwen3.5-122b-a10b
+  apiBase: https://api.libertai.io/v1
+  apiKey: ${{ secrets.LIBERTAI_API_KEY }}
+  defaultCompletionOptions:
+    contextLength: 262144
+  roles:
+    - chat
+    - edit
+    - apply
+  capabilities:
+    - tool_use
+    - image_input
